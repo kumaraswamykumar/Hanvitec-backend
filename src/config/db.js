@@ -62,6 +62,33 @@ db.serialize(() => {
     `INSERT OR IGNORE INTO users VALUES (?, ?, ?, ?)`,
     ['admin-id', 'admin@admin.com', adminPassword, 'ADMIN']
   )
+
+  // Auto-seed for Render ephemeral disk
+  db.get(`SELECT COUNT(*) as count FROM movies`, (err, row) => {
+    if (row && row.count === 0) {
+      const { v4: uuid } = require('uuid')
+      const movie1 = uuid()
+      const movie2 = uuid()
+      const movie3 = uuid()
+      const movie4 = uuid()
+
+      db.run(`INSERT INTO movies VALUES (?, ?)`, [movie1, 'Inception'])
+      db.run(`INSERT INTO movies VALUES (?, ?)`, [movie2, 'The Dark Knight'])
+      db.run(`INSERT INTO movies VALUES (?, ?)`, [movie3, 'Interstellar'])
+      db.run(`INSERT INTO movies VALUES (?, ?)`, [movie4, 'Tenet'])
+
+      function addShows(movieId) {
+        db.run(`INSERT INTO shows VALUES (?, ?, ?, ?)`, [uuid(), movieId, '10:00 AM', 150])
+        db.run(`INSERT INTO shows VALUES (?, ?, ?, ?)`, [uuid(), movieId, '01:00 PM', 200])
+        db.run(`INSERT INTO shows VALUES (?, ?, ?, ?)`, [uuid(), movieId, '06:00 PM', 250])
+      }
+
+      addShows(movie1)
+      addShows(movie2)
+      addShows(movie3)
+      addShows(movie4)
+    }
+  })
 })
 
 module.exports = db
